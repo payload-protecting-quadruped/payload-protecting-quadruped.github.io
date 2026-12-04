@@ -1,5 +1,222 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Payload-Protecting Hierarchical RL Control for Quadrupeds</title></head>
-<body><h1>Payload-Protecting Hierarchical RL Control for Quadrupeds in Construction</h1><p>Anonymous authors. Videos coming soon.</p></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Payload-Protecting Hierarchical RL Control for Quadrupeds in Construction</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Payload-Protecting Hierarchical RL Control for Quadrupeds in Construction</h1>
+  <p class="authors">Anonymous Authors</p>
+  <p class="venue">Under review</p>
+  <nav class="links" aria-label="Page links">
+    <span class="link-button">Paper (coming soon)</span>
+    <a class="link-button" href="#drop-tests">Drop tests</a>
+    <a class="link-button" href="#disturbances">Disturbances</a>
+    <a class="link-button" href="#stair-traversal">Stair traversal</a>
+    <a class="link-button" href="#heightmaps">Sim2real Height Map</a>
+    <a class="link-button" href="#demo">Interactive demo</a>
+    <a class="link-button" href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<section class="gallery" id="drop-tests" data-category="drops" aria-labelledby="drops-title">
+  <h2 id="drops-title">Drop tests</h2>
+  <p class="gallery-description"></p>
+  <div class="clip-grid"></div>
+</section>
+
+<section class="gallery" id="disturbances" data-category="disturbances" aria-labelledby="disturbances-title">
+  <h2 id="disturbances-title">Disturbances</h2>
+  <p class="gallery-description"></p>
+  <div class="clip-grid"></div>
+</section>
+
+<section class="gallery" id="stair-traversal" data-category="stairs" aria-labelledby="stairs-title">
+  <h2 id="stairs-title">Stair traversal</h2>
+  <p class="gallery-description"></p>
+  <div class="clip-grid"></div>
+</section>
+
+<noscript>
+  <p class="caption">The clip galleries need JavaScript. The clips are listed in videos/clips.json.</p>
+</noscript>
+<script src="videos/clips.js"></script>
+<script>
+  (function () {
+    var manifest = window.PROJECT_CLIPS || { categories: [], clips: [] };
+    var categoryInfo = {};
+    (manifest.categories || []).forEach(function (category) {
+      categoryInfo[category.id] = category;
+    });
+    function makeClipCard(clip) {
+      var figure = document.createElement("figure");
+      figure.className = clip.wide ? "clip-card clip-card-wide" : "clip-card";
+      var video = document.createElement("video");
+      video.className = "media-card";
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.controls = true;
+      video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.preload = "metadata";
+      if (clip.poster) {
+        video.poster = "videos/" + clip.poster;
+      }
+      var source = document.createElement("source");
+      source.src = "videos/" + clip.file;
+      source.type = "video/mp4";
+      video.appendChild(source);
+      figure.appendChild(video);
+      return figure;
+    }
+    function makeEmptyCard() {
+      var card = document.createElement("div");
+      card.className = "clip-empty";
+      var title = document.createElement("p");
+      title.className = "clip-empty-title";
+      title.textContent = "Clips coming soon";
+      var note = document.createElement("p");
+      note.textContent = "Short clips will appear here.";
+      card.appendChild(title);
+      card.appendChild(note);
+      return card;
+    }
+    document.querySelectorAll(".gallery[data-category]").forEach(function (gallery) {
+      var categoryId = gallery.getAttribute("data-category");
+      var info = categoryInfo[categoryId];
+      var description = gallery.querySelector(".gallery-description");
+      description.remove();
+      var grid = gallery.querySelector(".clip-grid");
+      var clips = (manifest.clips || []).filter(function (clip) {
+        return clip.category === categoryId && clip.file;
+      });
+      if (clips.length === 0) {
+        grid.appendChild(makeEmptyCard());
+        return;
+      }
+      var groups = [];
+      clips.forEach(function (clip) {
+        var groupName = clip.group || "";
+        var group = groups.filter(function (item) { return item.name === groupName; })[0];
+        if (!group) {
+          group = { name: groupName, clips: [] };
+          groups.push(group);
+        }
+        group.clips.push(clip);
+      });
+      if (groups.length === 1 && groups[0].name === "") {
+        groups[0].clips.forEach(function (clip) {
+          grid.appendChild(makeClipCard(clip));
+        });
+        return;
+      }
+      groups.forEach(function (group) {
+        var subsection = document.createElement("div");
+        subsection.className = "subsection";
+        var heading = document.createElement("h3");
+        heading.textContent = group.name;
+        subsection.appendChild(heading);
+        var groupGrid = document.createElement("div");
+        groupGrid.className = "clip-grid";
+        group.clips.forEach(function (clip) {
+          groupGrid.appendChild(makeClipCard(clip));
+        });
+        subsection.appendChild(groupGrid);
+        grid.parentNode.insertBefore(subsection, grid);
+      });
+      grid.remove();
+    });
+  })();
+</script>
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <div class="text-block">
+    <p>Quadrupedal robots have received increasing attention in construction robotics due to their ability to navigate uneven terrain while carrying surveying equipment. However, the equipment mounted on these robots can be damaged by impacts resulting from falls or unexpected disturbances. While existing payload-aware controllers have primarily focused on locomotion, relatively little attention has been given to payload protection during recovery from such disturbances, particularly in construction robotics. We therefore present a two-level Hierarchical Reinforcement Learning (HRL) controller that was trained in simulation and subsequently deployed on a Unitree Go1 carrying a payload. Drop tests comparing the proposed controller with Unitree's stock controller showed significant reductions in median peak accelerations (27&ndash;61%), with comparable peak accelerations obtained at twice the drop height (120 vs.&nbsp;60&thinsp;cm) with a 2&thinsp;kg payload. No falls were observed from drop heights of up to 140&thinsp;cm, both with and without the payload. Furthermore, stair traversal tests showed that the proposed controller enabled the robot to traverse stairs with an inclination of &asymp;&thinsp;34&deg;. In contrast, the stock controller resulted in the robot flipping over at drop heights exceeding 60&thinsp;cm and was unable to traverse the stairs.</p>
+  </div>
+</section>
+
+<section id="method">
+  <h2>Overview</h2>
+  <figure class="overview-figure">
+    <img class="media-card" src="images/overview.jpg" width="1800" height="1187" alt="System overview: a Unitree Go1 with a payload, four stereo camera pairs feeding a height map, and a learned selector switching between the walker and the balancer policies.">
+  </figure>
+</section>
+
+<section id="heightmaps">
+  <h2>Sim2real Height Map</h2>
+  <div class="landscape-stack">
+    <figure>
+      <video class="media-card" muted loop playsinline controls preload="metadata" width="1440" height="1216" poster="videos/posters/heightmap_combined.jpg">
+        <source src="videos/heightmap_combined.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>Interactive demo</h2>
+  <p>Try our policy (&asymp;&thinsp;14&nbsp;MB in your browser tab).</p>
+  <div id="demo-frame" style="position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 520px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface);">
+    <button id="demo-start" type="button" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; cursor: pointer;">Start the interactive demo (loads about 14 MB)</button>
+  </div>
+  <script>
+    document.getElementById("demo-start").addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.src = "demo/index.html";
+      frame.title = "Interactive Go1 demo";
+      frame.style.cssText = "position: absolute; inset: 0; width: 100%; height: 100%; border: 0;";
+      var holder = document.getElementById("demo-frame");
+      holder.innerHTML = "";
+      holder.appendChild(frame);
+      frame.focus();
+    });
+  </script>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+<pre class="bibtex"><code>@inproceedings{anonymous2027payload,
+  title     = {Payload-Protecting Hierarchical {RL} Control for
+               Quadrupeds in Construction},
+  author    = {Anonymous Authors},
+  year      = {2027},
+  note      = {Under Review}
+}</code></pre>
+</section>
+
+</main>
+<script>
+  (function () {
+    var videos = Array.prototype.slice.call(document.querySelectorAll("video.media-card"));
+    if (!("IntersectionObserver" in window)) {
+      videos.forEach(function (video) { video.play().catch(function () {}); });
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.play().catch(function () {});
+        } else {
+          entry.target.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+    videos.forEach(function (video) { observer.observe(video); });
+  })();
+</script>
+
+
+
+</body>
 </html>

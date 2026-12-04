@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go1 Skill Demo</title>
+<link rel="stylesheet" href="./css/demo.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="loading">
+    <div class="loading-box">
+      <span class="caps">Loading</span>
+      <span>MuJoCo, robot model, three policies</span>
+      <span class="loading-bar"><span></span></span>
+    </div>
+  </div>
+  <section id="hud" aria-label="Skill selector state">
+    <header class="hud-head">
+      <span class="caps">Skill selector</span>
+      <span class="hud-time">sim <span id="simtime">0.0</span> s</span>
+    </header>
+    <div class="hud-state">
+      <span id="skill" class="state-tag" data-skill="none"><span class="state-led"></span><span id="skilltext">–</span></span>
+      <span class="hud-probability"><span class="caps">p(bal)</span> <span id="probability">–</span></span>
+    </div>
+    <div class="trace">
+      <canvas id="trace" width="236" height="46" aria-label="p(balancer) over the last 8 seconds"></canvas>
+      <div class="trace-axis"><span>−8 s</span><span>now</span></div>
+    </div>
+    <dl class="readouts">
+      <dt>Switches</dt><dd id="switches">0 / 0</dd>
+      <dt>Event</dt><dd id="event">–</dd>
+      <dt>Maps</dt><dd id="maprate">–</dd>
+      <dt>Real time</dt><dd id="rtf">–</dd>
+    </dl>
+  </section>
+  <section id="maps" aria-label="Height maps">
+    <header class="maps-head"><span class="caps">Height maps</span><span class="maps-note">robot frame, forward up</span></header>
+    <div class="maps-body">
+      <figure><canvas id="coarse" width="112" height="176"></canvas><figcaption><b>Coarse</b> 7×11 · 10 cm</figcaption></figure>
+      <figure><canvas id="patch" width="125" height="200"></canvas><figcaption><b>Fine</b> 25×40 · 2 cm</figcaption></figure>
+      <div class="scale" aria-hidden="true">
+        <span class="scale-title">Height</span>
+        <div class="scale-row">
+          <canvas id="scalebar" width="8" height="120"></canvas>
+          <ol class="scale-ticks"><li>+20 cm</li><li>0</li><li>−20 cm</li></ol>
+        </div>
+        <span class="scale-none"><i></i>no data</span>
+      </div>
+    </div>
+  </section>
+  <div id="keys"><kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> turn <kbd>Q</kbd><kbd>E</kbd> strafe <span class="keys-sep">·</span> drag to orbit</div>
+</div>
+<div id="controls">
+  <fieldset class="group group-scene">
+    <legend>Scene</legend>
+    <div class="group-row">
+      <label class="field"><span class="visually-hidden">Terrain</span>
+        <select id="terrain">
+          <option value="flat">Flat</option>
+          <option value="stairs">Stairs (3 × 17.5 cm)</option>
+          <option value="ramp">Ramp 15°</option>
+          <option value="boxes">Random boxes</option>
+          <optgroup label="Construction site">
+            <option value="site_course">Construction site: hazard course</option>
+            <option value="site_floor">Construction site: building floor</option>
+          </optgroup>
+        </select>
+      </label>
+      <label class="toggle" title="Walks the construction route on its own; turn off to steer with the keyboard"><input type="checkbox" id="autowalk" disabled><span>Auto-walk</span></label>
+    </div>
+  </fieldset>
+  <fieldset class="group">
+    <legend>Payload</legend>
+    <div class="group-row">
+      <label class="field"><span class="visually-hidden">Payload</span>
+        <select id="payload">
+          <option value="shell">Empty box 0.2 kg</option>
+          <option value="box2kg">Box 2 kg</option>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+  <fieldset class="group">
+    <legend>Perception</legend>
+    <div class="group-row">
+      <label class="field"><span class="visually-hidden">Perception</span>
+        <select id="perception">
+          <option value="off">Noise-free cameras</option>
+          <option value="on">Training noise model</option>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+  <fieldset class="group group-disturb">
+    <legend>Disturbances</legend>
+    <div class="group-row">
+      <label class="toggle"><input type="checkbox" id="random"><span>Random</span></label>
+      <button id="push" type="button">Push</button>
+      <button id="kick" type="button">Kick</button>
+      <button id="slip" type="button" title="Make the floor slippery under the feet for a moment">Slip</button>
+      <span class="joined">
+        <button id="drop" type="button" title="Lift the robot and drop it from the chosen height">Lift &amp; drop</button>
+        <label class="field"><span class="visually-hidden">Drop height</span>
+          <select id="height">
+            <option value="0.2">20 cm</option>
+            <option value="0.4" selected>40 cm</option>
+            <option value="0.6">60 cm</option>
+          </select>
+        </label>
+      </span>
+    </div>
+  </fieldset>
+  <button id="reset" type="button" class="reset">Reset</button>
+</div>
+<script type="module" src="./js/app.mjs"></script>
+</body>
+</html>

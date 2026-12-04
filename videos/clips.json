@@ -1,0 +1,77 @@
+{
+  "categories": [
+    {
+      "id": "drops",
+      "title": "Drop tests",
+      "description": "Drops with and without a payload, compared with the Unitree stock controller."
+    },
+    {
+      "id": "disturbances",
+      "title": "Disturbances",
+      "description": "Pushes, kicks, and lifts while carrying the payload."
+    },
+    {
+      "id": "stairs",
+      "title": "Stair traversal",
+      "description": "Climbing up and down stairs with the payload."
+    }
+  ],
+  "clips": [
+    {
+      "category": "drops",
+      "file": "drop_comparison.mp4",
+      "poster": "posters/drop_comparison.jpg",
+      "caption": "Drop with a 2 kg payload. Left: ours, released from 120 cm. Right: Unitree stock controller, released from 60 cm. Aligned at release; the landing repeats at 0.25× speed.",
+      "wide": true
+    },
+    {
+      "category": "stairs",
+      "file": "stairs_ascent.mp4",
+      "poster": "posters/stairs_ascent.jpg",
+      "caption": "Stair ascent with payload."
+    },
+    {
+      "category": "stairs",
+      "file": "stairs_descent.mp4",
+      "poster": "posters/stairs_descent.jpg",
+      "caption": "Stair descent with payload."
+    },
+    {
+      "category": "disturbances",
+      "file": "disturbance_01.mp4",
+      "poster": "posters/disturbance_01.jpg",
+      "caption": "Disturbance by hand while walking."
+    },
+    {
+      "category": "disturbances",
+      "file": "disturbance_02.mp4",
+      "poster": "posters/disturbance_02.jpg",
+      "caption": "Kick to the front of the robot."
+    },
+    {
+      "category": "disturbances",
+      "file": "disturbance_03.mp4",
+      "poster": "posters/disturbance_03.jpg",
+      "caption": "Tripping the legs by hand while walking, twice."
+    },
+    {
+      "category": "disturbances",
+      "file": "disturbance_04.mp4",
+      "poster": "posters/disturbance_04.jpg",
+      "caption": "A leg put in the robot's path while walking."
+    },
+    {
+      "category": "disturbances",
+      "file": "disturbance_05.mp4",
+      "poster": "posters/disturbance_05.jpg",
+      "caption": "Two kicks to the rear legs while walking."
+    },
+    {
+      "category": "disturbances",
+      "file": "disturbance_06.mp4",
+      "poster": "posters/disturbance_06.jpg",
+      "caption": "Picked up while walking and thrown.",
+      "wide": true
+    }
+  ]
+}
