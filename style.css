@@ -1,3 +1,27 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/inter-latin-700-normal.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light;
   --background: #ffffff;
@@ -13,7 +37,11 @@
   --radius: 10px;
   --content-width: 960px;
   --text-width: 760px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  --pill-background: #1d1f23;
+  --pill-border: #1d1f23;
+  --pill-text: #ffffff;
+  --pill-hover-text: #ffffff;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
 }
 
@@ -30,6 +58,10 @@
     --accent-soft: rgba(143, 177, 255, 0.12);
     --code-background: #1b1e24;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+    --pill-background: #242832;
+    --pill-border: #2e333d;
+    --pill-text: #e8eaee;
+    --pill-hover-text: #121418;
   }
 }
 
@@ -45,6 +77,10 @@
   --accent-soft: rgba(143, 177, 255, 0.12);
   --code-background: #1b1e24;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+  --pill-background: #242832;
+  --pill-border: #2e333d;
+  --pill-text: #e8eaee;
+  --pill-hover-text: #121418;
 }
 
 * {
@@ -128,16 +164,16 @@ h1 {
 }
 
 a.link-button {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--background);
+  background: var(--pill-background);
+  border-color: var(--pill-border);
+  color: var(--pill-text);
 }
 
 a.link-button:hover,
 a.link-button:focus-visible {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--pill-hover-text);
 }
 
 section {
@@ -151,16 +187,6 @@ h2 {
   font-weight: 700;
   text-align: center;
   margin: 0 0 20px;
-}
-
-h2::after {
-  content: "";
-  display: block;
-  width: 44px;
-  height: 3px;
-  margin: 10px auto 0;
-  border-radius: 2px;
-  background: var(--accent);
 }
 
 h3 {
@@ -252,6 +278,55 @@ figcaption strong,
   flex-basis: calc((100% - 40px) / 3 * 2 + 20px);
 }
 
+#drop-tests .clip-card-wide {
+  flex-basis: 100%;
+  max-width: 800px;
+}
+
+#demo-start {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  cursor: pointer;
+  font: inherit;
+}
+
+#demo-start picture,
+#demo-start .demo-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-start-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  background: var(--pill-background);
+  border: 1px solid var(--pill-border);
+  color: var(--pill-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: var(--shadow);
+}
+
+#demo-start:hover .demo-start-label,
+#demo-start:focus-visible .demo-start-label {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--pill-hover-text);
+}
+
 .clip-card figcaption {
   text-align: left;
   margin-top: 8px;
@@ -293,12 +368,25 @@ figcaption strong,
   }
 }
 
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+.touch-video {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 @media (max-width: 560px) {
   .clip-grid {
-    gap: 24px;
+    gap: 14px 12px;
   }
 
-  .clip-card,
+  .clip-card {
+    flex-basis: calc((100% - 12px) / 2);
+  }
+
   .clip-card-wide {
     flex-basis: 100%;
   }
@@ -403,4 +491,16 @@ footer p {
   width: 100%;
   height: auto;
   background: #ffffff;
+}
+
+@media (max-width: 560px) {
+  #demo-frame {
+    min-height: 680px !important;
+  }
+}
+
+.overview-figure img,
+#heightmaps video {
+  box-shadow: none;
+  border: 1px solid var(--border);
 }

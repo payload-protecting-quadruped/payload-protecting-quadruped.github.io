@@ -12,110 +12,85 @@
 <body>
 <div id="stage">
   <canvas id="view"></canvas>
-  <div id="loading">
-    <div class="loading-box">
-      <span class="caps">Loading</span>
-      <span>MuJoCo, robot model, three policies</span>
-      <span class="loading-bar"><span></span></span>
-    </div>
-  </div>
-  <section id="hud" aria-label="Skill selector state">
-    <header class="hud-head">
-      <span class="caps">Skill selector</span>
-      <span class="hud-time">sim <span id="simtime">0.0</span> s</span>
-    </header>
+  <div id="loading"><div class="loading-box">Loading simulator&hellip;</div></div>
+  <section id="hud" aria-label="Skill selector">
     <div class="hud-state">
-      <span id="skill" class="state-tag" data-skill="none"><span class="state-led"></span><span id="skilltext">–</span></span>
-      <span class="hud-probability"><span class="caps">p(bal)</span> <span id="probability">–</span></span>
+      <span id="skill" data-skill="none"><span id="skilltext">&ndash;</span></span>
+      <span class="hud-p">p<sub>bal</sub> <span id="probability" class="num">&ndash;</span></span>
     </div>
-    <div class="trace">
-      <canvas id="trace" width="236" height="46" aria-label="p(balancer) over the last 8 seconds"></canvas>
-      <div class="trace-axis"><span>−8 s</span><span>now</span></div>
-    </div>
+    <canvas id="trace" width="236" height="40" aria-label="p(balancer), last 8 s"></canvas>
+    <div class="trace-axis"><span class="num">&minus;8 s</span><span>now</span></div>
     <dl class="readouts">
-      <dt>Switches</dt><dd id="switches">0 / 0</dd>
-      <dt>Event</dt><dd id="event">–</dd>
-      <dt>Maps</dt><dd id="maprate">–</dd>
-      <dt>Real time</dt><dd id="rtf">–</dd>
+      <dt>time</dt><dd class="num"><span id="simtime">0.0</span> s</dd>
+      <dt>switches</dt><dd id="switches">0 out, 0 back</dd>
+      <dt>maps</dt><dd id="maprate">&ndash;</dd>
+      <dt>speed</dt><dd id="rtf" class="num">&ndash;</dd>
+      <dt>event</dt><dd id="event">&ndash;</dd>
     </dl>
   </section>
   <section id="maps" aria-label="Height maps">
-    <header class="maps-head"><span class="caps">Height maps</span><span class="maps-note">robot frame, forward up</span></header>
+    <div class="maps-title">Height maps, forward &uarr;</div>
     <div class="maps-body">
-      <figure><canvas id="coarse" width="112" height="176"></canvas><figcaption><b>Coarse</b> 7×11 · 10 cm</figcaption></figure>
-      <figure><canvas id="patch" width="125" height="200"></canvas><figcaption><b>Fine</b> 25×40 · 2 cm</figcaption></figure>
+      <figure><canvas id="coarse" width="112" height="176"></canvas><figcaption>coarse, 10 cm</figcaption></figure>
+      <figure><canvas id="patch" width="125" height="200"></canvas><figcaption>fine, 2 cm</figcaption></figure>
       <div class="scale" aria-hidden="true">
-        <span class="scale-title">Height</span>
         <div class="scale-row">
           <canvas id="scalebar" width="8" height="120"></canvas>
-          <ol class="scale-ticks"><li>+20 cm</li><li>0</li><li>−20 cm</li></ol>
+          <ol class="scale-ticks"><li>+20</li><li>0</li><li>&minus;20</li></ol>
         </div>
-        <span class="scale-none"><i></i>no data</span>
+        <span class="scale-unit">cm</span>
+        <span class="scale-none"><i></i>none</span>
       </div>
     </div>
   </section>
-  <div id="keys"><kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> turn <kbd>Q</kbd><kbd>E</kbd> strafe <span class="keys-sep">·</span> drag to orbit</div>
+  <div id="keys">W S A D Q E to drive, drag to orbit</div>
+  <div id="pad" hidden aria-label="Drive joystick"><div id="padknob"></div></div>
 </div>
 <div id="controls">
-  <fieldset class="group group-scene">
-    <legend>Scene</legend>
-    <div class="group-row">
-      <label class="field"><span class="visually-hidden">Terrain</span>
-        <select id="terrain">
-          <option value="flat">Flat</option>
-          <option value="stairs">Stairs (3 × 17.5 cm)</option>
-          <option value="ramp">Ramp 15°</option>
-          <option value="boxes">Random boxes</option>
-          <optgroup label="Construction site">
-            <option value="site_course">Construction site: hazard course</option>
-            <option value="site_floor">Construction site: building floor</option>
-          </optgroup>
+  <div class="group group-scene">
+    <label class="field"><span class="visually-hidden">Terrain</span>
+      <select id="terrain">
+        <option value="flat">Flat</option>
+        <option value="stairs">Stairs, 3 &times; 17.5 cm</option>
+        <option value="ramp">Ramp, 15&deg;</option>
+        <option value="boxes">Random boxes</option>
+        <optgroup label="Construction site">
+          <option value="site_course">Site: hazard course</option>
+          <option value="site_floor">Site: building floor</option>
+        </optgroup>
+      </select>
+    </label>
+  </div>
+  <div class="group group-setup">
+    <label class="field"><span class="visually-hidden">Payload</span>
+      <select id="payload">
+        <option value="shell">Box 0.2 kg</option>
+        <option value="box2kg">Box 2 kg</option>
+      </select>
+    </label>
+    <label class="field"><span class="visually-hidden">Perception</span>
+      <select id="perception">
+        <option value="off">Ideal maps</option>
+        <option value="on">Noisy maps</option>
+      </select>
+    </label>
+  </div>
+  <div class="group group-disturb">
+    <label class="check"><input type="checkbox" id="random">Random</label>
+    <button id="push" type="button">Push</button>
+    <button id="kick" type="button">Kick</button>
+    <button id="slip" type="button" title="Slippery floor for a moment">Slip</button>
+    <span class="joined">
+      <button id="drop" type="button">Lift &amp; drop</button>
+      <label class="field"><span class="visually-hidden">Drop height</span>
+        <select id="height">
+          <option value="0.2">20 cm</option>
+          <option value="0.4" selected>40 cm</option>
+          <option value="0.6">60 cm</option>
         </select>
       </label>
-      <label class="toggle" title="Walks the construction route on its own; turn off to steer with the keyboard"><input type="checkbox" id="autowalk" disabled><span>Auto-walk</span></label>
-    </div>
-  </fieldset>
-  <fieldset class="group">
-    <legend>Payload</legend>
-    <div class="group-row">
-      <label class="field"><span class="visually-hidden">Payload</span>
-        <select id="payload">
-          <option value="shell">Empty box 0.2 kg</option>
-          <option value="box2kg">Box 2 kg</option>
-        </select>
-      </label>
-    </div>
-  </fieldset>
-  <fieldset class="group">
-    <legend>Perception</legend>
-    <div class="group-row">
-      <label class="field"><span class="visually-hidden">Perception</span>
-        <select id="perception">
-          <option value="off">Noise-free cameras</option>
-          <option value="on">Training noise model</option>
-        </select>
-      </label>
-    </div>
-  </fieldset>
-  <fieldset class="group group-disturb">
-    <legend>Disturbances</legend>
-    <div class="group-row">
-      <label class="toggle"><input type="checkbox" id="random"><span>Random</span></label>
-      <button id="push" type="button">Push</button>
-      <button id="kick" type="button">Kick</button>
-      <button id="slip" type="button" title="Make the floor slippery under the feet for a moment">Slip</button>
-      <span class="joined">
-        <button id="drop" type="button" title="Lift the robot and drop it from the chosen height">Lift &amp; drop</button>
-        <label class="field"><span class="visually-hidden">Drop height</span>
-          <select id="height">
-            <option value="0.2">20 cm</option>
-            <option value="0.4" selected>40 cm</option>
-            <option value="0.6">60 cm</option>
-          </select>
-        </label>
-      </span>
-    </div>
-  </fieldset>
+    </span>
+  </div>
   <button id="reset" type="button" class="reset">Reset</button>
 </div>
 <script type="module" src="./js/app.mjs"></script>

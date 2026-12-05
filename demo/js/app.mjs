@@ -4,8 +4,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const element = (id) => document.getElementById(id);
 const canvas = element("view");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const touchScreen = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchScreen, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, touchScreen ? 1.25 : 2));
 renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene();
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -23,9 +24,9 @@ function readTheme() {
     scene: token("--scene"),
     ink: token("--ink"),
     muted: token("--muted"),
-    line: token("--line-soft"),
     accent: token("--accent"),
     accentWash: token("--accent-wash"),
+    mono: token("--font-mono"),
     mapLow: hexToRgb(token("--map-low")),
     mapZero: hexToRgb(token("--map-zero")),
     mapHigh: hexToRgb(token("--map-high")),
@@ -46,7 +47,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(2, -3, 5);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(touchScreen ? 512 : 1024, touchScreen ? 512 : 1024);
 sun.shadow.camera.left = -2;
 sun.shadow.camera.right = 2;
 sun.shadow.camera.top = 2;
@@ -324,12 +325,12 @@ function drawTrace(now) {
     context.fillStyle = theme.accentWash;
     context.fillRect(startX, 0, Math.max(endX - startX, 1), height);
   }
-  context.strokeStyle = theme.line;
+  context.strokeStyle = theme.muted;
   context.lineWidth = ratio;
   for (let second = 1; second < TRACE_SECONDS; second += 1) {
     const gridX = Math.round(xOf(now - second)) + 0.5;
     context.beginPath();
-    context.moveTo(gridX, 0);
+    context.moveTo(gridX, height - 3 * ratio);
     context.lineTo(gridX, height);
     context.stroke();
   }
@@ -341,9 +342,9 @@ function drawTrace(now) {
   context.stroke();
   context.setLineDash([]);
   context.fillStyle = theme.muted;
-  context.font = 9 * ratio + "px ui-monospace, Menlo, Consolas, monospace";
+  context.font = 9 * ratio + "px " + theme.mono;
   context.textBaseline = "bottom";
-  context.fillText("0.5", 3 * ratio, yOf(0.5) - ratio);
+  context.fillText("0.5", 2 * ratio, yOf(0.5) - ratio);
   if (traceSamples.length < 2) {
     return;
   }
@@ -360,7 +361,7 @@ function drawTrace(now) {
   }
 }
 
-const SKILL_LABELS = { walker: "Walker", balancer: "Balancer", "hand-back": "Hand-back" };
+const SKILL_LABELS = { walker: "walker", balancer: "balancer", "hand-back": "hand-back" };
 const hudText = {};
 
 function setText(id, text) {
@@ -388,11 +389,11 @@ function updateHud(state) {
   setText("skilltext", SKILL_LABELS[state.skill] ?? state.skill);
   setText("probability", state.probability.toFixed(3));
   setText("simtime", state.time.toFixed(1));
-  setText("switches", state.switches + " to balancer, " + state.returns + " back");
+  setText("switches", state.switches + " out, " + state.returns + " back");
   setText("event", eventText(state));
   element("event").classList.toggle("flash", state.fallen || state.disturbanceActive.length > 0);
-  setText("rtf", state.realTimeFactor.toFixed(2) + "×  " + state.stepCostMs.toFixed(1) + " ms/step");
-  setText("maprate", element("perception").value === "on" ? "noisy · 2.5–7 Hz" : state.idealEvery === 1 ? "noise-free · 50 Hz" : "noise-free · 25 Hz");
+  setText("rtf", state.realTimeFactor.toFixed(2) + "× " + state.stepCostMs.toFixed(1) + " ms");
+  setText("maprate", element("perception").value === "on" ? "noisy, 2.5–7 Hz" : "ideal, " + (50 / state.idealEvery) + " Hz");
   recordTrace(state);
   drawTrace(state.time);
 }
@@ -466,11 +467,6 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   event.preventDefault();
-  const autoWalk = element("autowalk");
-  if (autoWalk.checked) {
-    autoWalk.checked = false;
-    worker.postMessage({ type: "autoWalk", value: false });
-  }
   if (!pressed.has(action)) {
     pressed.add(action);
     sendCommand();
@@ -487,20 +483,94 @@ window.addEventListener("blur", () => {
   sendCommand();
 });
 
-function syncAutoWalk(terrain) {
-  const checkbox = element("autowalk");
-  const hasRoute = terrain.startsWith("site_");
-  checkbox.disabled = !hasRoute;
-  checkbox.checked = hasRoute;
-  worker.postMessage({ type: "autoWalk", value: hasRoute });
+const pad = element("pad");
+const padKnob = element("padknob");
+let padPointer = null;
+
+function movePad(event) {
+  const bounds = pad.getBoundingClientRect();
+  const radius = bounds.width / 2;
+  let dx = (event.clientX - bounds.left - radius) / radius;
+  let dy = (event.clientY - bounds.top - radius) / radius;
+  const length = Math.hypot(dx, dy);
+  if (length > 1) {
+    dx = dx / length;
+    dy = dy / length;
+  }
+  padKnob.style.transform = "translate(" + (dx * radius * 0.62) + "px, " + (dy * radius * 0.62) + "px)";
+  const forward = Math.abs(dy) < 0.15 ? 0 : -dy;
+  const turn = Math.abs(dx) < 0.15 ? 0 : -dx;
+  const vx = forward > 0 ? 0.3 * forward : 0.15 * forward;
+  worker.postMessage({ type: "command", command: [vx, 0, 0.4 * turn] });
+}
+
+function releasePad() {
+  padPointer = null;
+  pad.classList.remove("active");
+  padKnob.style.transform = "";
+  worker.postMessage({ type: "command", command: [0, 0, 0] });
+}
+
+if (touchScreen) {
+  pad.hidden = false;
+  document.body.classList.add("touch");
+  element("keys").textContent = "Stick to drive, drag to orbit, pinch to zoom";
+  pad.addEventListener("touchstart", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (padPointer !== null) {
+      return;
+    }
+    const touch = event.changedTouches[0];
+    padPointer = "touch" + touch.identifier;
+    pad.classList.add("active");
+    movePad(touch);
+  }, { passive: false });
+  pad.addEventListener("touchmove", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    Array.prototype.forEach.call(event.changedTouches, (touch) => {
+      if ("touch" + touch.identifier === padPointer) {
+        movePad(touch);
+      }
+    });
+  }, { passive: false });
+  const endTouch = (event) => {
+    event.preventDefault();
+    Array.prototype.forEach.call(event.changedTouches, (touch) => {
+      if ("touch" + touch.identifier === padPointer) {
+        releasePad();
+      }
+    });
+  };
+  pad.addEventListener("touchend", endTouch, { passive: false });
+  pad.addEventListener("touchcancel", endTouch, { passive: false });
+  pad.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    event.preventDefault();
+    padPointer = event.pointerId;
+    pad.setPointerCapture(event.pointerId);
+    pad.classList.add("active");
+    movePad(event);
+  });
+  pad.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch" && event.pointerId === padPointer) {
+      movePad(event);
+    }
+  });
+  pad.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch" && event.pointerId === padPointer) {
+      releasePad();
+    }
+  });
 }
 
 element("terrain").addEventListener("change", (event) => {
   worker.postMessage({ type: "terrain", value: event.target.value });
-  syncAutoWalk(event.target.value);
   event.target.blur();
 });
-element("autowalk").addEventListener("change", (event) => worker.postMessage({ type: "autoWalk", value: event.target.checked }));
 element("payload").addEventListener("change", (event) => {
   worker.postMessage({ type: "payload", value: event.target.value });
   setPayloadLook(event.target.value);
@@ -511,11 +581,22 @@ element("perception").addEventListener("change", (event) => {
   event.target.blur();
 });
 element("random").addEventListener("change", (event) => worker.postMessage({ type: "random", value: event.target.checked }));
-element("push").addEventListener("click", () => worker.postMessage({ type: "push" }));
-element("kick").addEventListener("click", () => worker.postMessage({ type: "kick" }));
-element("slip").addEventListener("click", () => worker.postMessage({ type: "slip" }));
-element("drop").addEventListener("click", () => worker.postMessage({ type: "drop", height: Number(element("height").value) }));
-element("reset").addEventListener("click", () => worker.postMessage({ type: "reset" }));
+function bindAction(id, action) {
+  const button = element(id);
+  button.addEventListener("touchstart", (event) => {
+    event.preventDefault();
+    button.classList.add("pressed");
+    action();
+  }, { passive: false });
+  button.addEventListener("touchend", () => button.classList.remove("pressed"));
+  button.addEventListener("touchcancel", () => button.classList.remove("pressed"));
+  button.addEventListener("click", action);
+}
+bindAction("push", () => worker.postMessage({ type: "push" }));
+bindAction("kick", () => worker.postMessage({ type: "kick" }));
+bindAction("slip", () => worker.postMessage({ type: "slip" }));
+bindAction("drop", () => worker.postMessage({ type: "drop", height: Number(element("height").value) }));
+bindAction("reset", () => worker.postMessage({ type: "reset" }));
 
 darkQuery.addEventListener("change", () => {
   theme = readTheme();

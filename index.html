@@ -23,7 +23,6 @@
     <a class="link-button" href="#stair-traversal">Stair traversal</a>
     <a class="link-button" href="#heightmaps">Sim2real Height Map</a>
     <a class="link-button" href="#demo">Interactive demo</a>
-    <a class="link-button" href="#bibtex">BibTeX</a>
   </nav>
 </header>
 
@@ -166,9 +165,17 @@
 
 <section id="demo">
   <h2>Interactive demo</h2>
-  <p>Try our policy (&asymp;&thinsp;14&nbsp;MB in your browser tab).</p>
+  <p>Try our controller (&asymp;&thinsp;14&nbsp;MB in your browser tab).</p>
   <div id="demo-frame" style="position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 520px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface);">
-    <button id="demo-start" type="button" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; cursor: pointer;">Start the interactive demo (loads about 14 MB)</button>
+    <button id="demo-start" type="button" aria-label="Start the interactive demo">
+      <picture>
+        <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="images/demo_poster_phone_dark.jpg">
+        <source media="(max-width: 560px)" srcset="images/demo_poster_phone_light.jpg">
+        <source media="(prefers-color-scheme: dark)" srcset="images/demo_poster_desktop_dark.jpg">
+        <img src="images/demo_poster_desktop_light.jpg" alt="" class="demo-poster">
+      </picture>
+      <span class="demo-start-label">Start demo</span>
+    </button>
   </div>
   <script>
     document.getElementById("demo-start").addEventListener("click", function () {
@@ -184,21 +191,25 @@
   </script>
 </section>
 
-<section id="bibtex">
-  <h2>BibTeX</h2>
-<pre class="bibtex"><code>@inproceedings{anonymous2027payload,
-  title     = {Payload-Protecting Hierarchical {RL} Control for
-               Quadrupeds in Construction},
-  author    = {Anonymous Authors},
-  year      = {2027},
-  note      = {Under Review}
-}</code></pre>
-</section>
-
 </main>
 <script>
   (function () {
     var videos = Array.prototype.slice.call(document.querySelectorAll("video.media-card"));
+    var touchOnly = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    if (touchOnly) {
+      videos.forEach(function (video) {
+        video.controls = false;
+        video.removeAttribute("controls");
+        video.classList.add("touch-video");
+        video.addEventListener("click", function () {
+          if (video.paused) {
+            video.play().catch(function () {});
+          } else {
+            video.pause();
+          }
+        });
+      });
+    }
     if (!("IntersectionObserver" in window)) {
       videos.forEach(function (video) { video.play().catch(function () {}); });
       return;

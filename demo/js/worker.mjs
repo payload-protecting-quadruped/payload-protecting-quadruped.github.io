@@ -22,6 +22,10 @@ let fallenSince = null;
 let lastEvent = "";
 let wallStart = 0;
 let simTimeRun = 0;
+let mapEvery = 1;
+let lastMapAdaptAt = 0;
+const MAP_ADAPT_COST_MS = 18;
+const MAP_EVERY_MAX = 4;
 let stepCostMs = 0;
 let budgetLate = 0;
 const rtfWindow = [];
@@ -67,6 +71,7 @@ function buildSim() {
   sim.setPayload(manifest.payloads[settings.payload]);
   sim.setFriction(0.8);
   sim.maps.noiseEnabled = settings.noise;
+  sim.maps.idealEvery = mapEvery;
   resetRobot();
   self.postMessage({ type: "scene", terrain: settings.terrain, geoms: terrainGeometry(), visualBodies: VISUAL_BODIES, colored: currentRoute() !== null });
 }
@@ -178,6 +183,12 @@ function stepOnce() {
   sim.step();
   const cost = performance.now() - started;
   stepCostMs = 0.95 * stepCostMs + 0.05 * cost;
+  const wallNow = performance.now();
+  if (stepCostMs > MAP_ADAPT_COST_MS && mapEvery < MAP_EVERY_MAX && wallNow - lastMapAdaptAt > 2000 && wallNow - wallStart > 3000) {
+    mapEvery = mapEvery * 2;
+    sim.maps.idealEvery = mapEvery;
+    lastMapAdaptAt = wallNow;
+  }
   if (fallen()) {
     if (fallenSince === null) {
       fallenSince = sim.time;
@@ -316,6 +327,7 @@ self.onmessage = async (message) => {
   } else if (data.type === "pause") {
     settings.paused = data.value;
   } else if (data.type === "mapsRate") {
+    mapEvery = data.value;
     sim.maps.idealEvery = data.value;
   }
 };
