@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go1 Skill Demo</title>
+<link rel="stylesheet" href="./css/demo.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <div id="loading"><div class="loading-box">Loading simulator&hellip;</div></div>
+  <section id="hud" aria-label="Skill selector">
+    <div class="hud-state">
+      <span id="skill" data-skill="none"><span id="skilltext">&ndash;</span></span>
+      <span class="hud-p">p<sub>bal</sub> <span id="probability" class="num">&ndash;</span></span>
+    </div>
+    <canvas id="trace" width="236" height="40" aria-label="p(balancer), last 8 s"></canvas>
+    <div class="trace-axis"><span class="num">&minus;8 s</span><span>now</span></div>
+    <dl class="readouts">
+      <dt>time</dt><dd class="num"><span id="simtime">0.0</span> s</dd>
+      <dt>switches</dt><dd id="switches">0 out, 0 back</dd>
+      <dt>maps</dt><dd id="maprate">&ndash;</dd>
+      <dt>speed</dt><dd id="rtf" class="num">&ndash;</dd>
+      <dt>event</dt><dd id="event">&ndash;</dd>
+    </dl>
+  </section>
+  <section id="maps" aria-label="Height maps">
+    <div class="maps-title">Height maps, forward &uarr;</div>
+    <div class="maps-body">
+      <figure><canvas id="coarse" width="112" height="176"></canvas><figcaption>coarse, 10 cm</figcaption></figure>
+      <figure><canvas id="patch" width="125" height="200"></canvas><figcaption>fine, 2 cm</figcaption></figure>
+      <div class="scale" aria-hidden="true">
+        <div class="scale-row">
+          <canvas id="scalebar" width="8" height="120"></canvas>
+          <ol class="scale-ticks"><li>+20</li><li>0</li><li>&minus;20</li></ol>
+        </div>
+        <span class="scale-unit">cm</span>
+        <span class="scale-none"><i></i>none</span>
+      </div>
+    </div>
+  </section>
+  <div id="keys">W S A D Q E to drive, drag to orbit</div>
+  <div id="pad" hidden aria-label="Drive joystick"><div id="padknob"></div></div>
+</div>
+<div id="controls">
+  <div class="group group-scene">
+    <label class="field"><span class="visually-hidden">Terrain</span>
+      <select id="terrain">
+        <option value="flat">Flat</option>
+        <option value="stairs">Stairs, 3 &times; 17.5 cm</option>
+        <option value="ramp">Ramp, 15&deg;</option>
+        <option value="boxes">Random boxes</option>
+        <optgroup label="Construction site">
+          <option value="site_course">Site: hazard course</option>
+          <option value="site_floor">Site: building floor</option>
+        </optgroup>
+      </select>
+    </label>
+  </div>
+  <div class="group group-setup">
+    <label class="field"><span class="visually-hidden">Payload</span>
+      <select id="payload">
+        <option value="shell">Box 0.2 kg</option>
+        <option value="box2kg">Box 2 kg</option>
+      </select>
+    </label>
+    <label class="field"><span class="visually-hidden">Perception</span>
+      <select id="perception">
+        <option value="off">Ideal maps</option>
+        <option value="on">Noisy maps</option>
+      </select>
+    </label>
+  </div>
+  <div class="group group-disturb">
+    <label class="check"><input type="checkbox" id="random">Random</label>
+    <button id="push" type="button">Push</button>
+    <button id="kick" type="button">Kick</button>
+    <button id="slip" type="button" title="Slippery floor for a moment">Slip</button>
+    <span class="joined">
+      <button id="drop" type="button">Lift &amp; drop</button>
+      <label class="field"><span class="visually-hidden">Drop height</span>
+        <select id="height">
+          <option value="0.4">40 cm</option>
+          <option value="0.6" selected>60 cm</option>
+          <option value="0.8">80 cm</option>
+        </select>
+      </label>
+    </span>
+  </div>
+  <button id="reset" type="button" class="reset">Reset</button>
+</div>
+<script type="module" src="./js/app.mjs"></script>
+</body>
+</html>
